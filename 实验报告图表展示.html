@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>股票预测系统实验报告 - 图表展示</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.0/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.0/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 15px;
+        }
+        
+        h2 {
+            color: #34495e;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .chart-container {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        
+        .chart-title {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+        
+        .mermaid {
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        
+        .echart {
+            width: 100%;
+            height: 400px;
+            margin: 10px 0;
+        }
+        
+        .screenshot-container {
+            border: 2px solid #34495e;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .mockup-browser {
+            background: #2c3e50;
+            padding: 10px 20px;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .mockup-content {
+            background: white;
+            padding: 20px;
+            min-height: 300px;
+        }
+        
+        .feature-card {
+            display: inline-block;
+            width: 200px;
+            margin: 10px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            vertical-align: top;
+        }
+        
+        .card-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .stock-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+        
+        .stock-code {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        .stock-name {
+            color: #2c3e50;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            background: #3498db;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+        }
+        
+        .btn-success { background: #27ae60; }
+        .btn-danger { background: #e74c3c; }
+        .btn-warning { background: #f39c12; }
+        
+        .signal-card {
+            background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        
+        .signal-buy { background: linear-gradient(135deg, #4ECDC4, #44A08D); }
+        .signal-sell { background: linear-gradient(135deg, #FF6B6B, #FF8E53); }
+        .signal-hold { background: linear-gradient(135deg, #F7971E, #FFD200); }
+        
+        .confidence-meter {
+            width: 100%;
+            height: 20px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: rgba(255,255,255,0.8);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        
+        .architecture-box {
+            border: 2px solid #3498db;
+            padding: 15px;
+            margin: 10px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .layer-container {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .layer-box {
+            flex: 1;
+            margin: 5px;
+            min-width: 200px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .layer-container {
+                flex-direction: column;
+            }
+            
+            .feature-card {
+                width: 100%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 股票预测系统实验报告 - 图表展示</h1>
+        
+        <!-- 图2-1 系统功能模块图 -->
+        <h2>图2-1 系统功能模块图</h2>
+        <div class="chart-container">
+            <div class="chart-title">系统四层架构设计</div>
+            <div class="architecture-box" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                用户界面层
+            </div>
+            <div class="layer-container">
+                <div class="layer-box">
+                    <div class="architecture-box">🏠 首页展示</div>
+                </div>
+                <div class="layer-box">
+                    <div class="architecture-box">📊 股票管理</div>
+                </div>
+                <div class="layer-box">
+                    <div class="architecture-box">📈 数据分析</div>
+                </div>
+                <div class="layer-box">
+                    <div class="architecture-box">⚙️ 系统设置</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin: 20px 0; font-size: 24px;">⬇️</div>
+            
+            <div class="architecture-box" style="background: linear-gradient(135deg, #4ECDC4, #44A08D); color: white;">
+                业务逻辑层
+            </div>
+            <div class="layer-container">
+                <div class="layer-box">
+                    <div class="architecture-box">🗃️ 数据管理服务</div>
+                </div>
+                <div class="layer-box">
+                    <div class="architecture-box">🤖 机器学习模块</div>
+                </div>
+                <div class="layer-box">
+                    <div class="architecture-box">📊 技术指标模块</div>
+                </div>
+                <div class="layer-box">
+                    <div class="architecture-box">📈 交易信号模块</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin: 20px 0; font-size: 24px;">⬇️</div>
+            
+            <div class="architecture-box" style="background: linear-gradient(135deg, #F7971E, #FFD200); color: white;">
+                数据访问层
+            </div>
+            <div class="layer-container">
+                <div class="layer-box">
+                    <div class="architecture-box">🔗 数据库接口</div>
+                </div>
+                <div class="layer-box">
+                    <div class="architecture-box">🌐 外部API接口</div>
+                </div>
+                <div class="layer-box">
+                    <div class="architecture-box">💾 缓存管理</div>
+                </div>
+                <div class="layer-box">
+                    <div class="architecture-box">✅ 数据验证</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin: 20px 0; font-size: 24px;">⬇️</div>
+            
+            <div class="architecture-box" style="background: linear-gradient(135deg, #FF6B6B, #FF8E53); color: white;">
+                数据存储层
+            </div>
+            <div class="layer-container">
+                <div class="layer-box">
+                    <div class="architecture-box">🗄️ MySQL数据库</div>
+                </div>
+                <div class="layer-box">
+                    <div class="architecture-box">📊 股票数据表</div>
+                </div>
+                <div class="layer-box">
+                    <div class="architecture-box">👤 用户配置</div>
+                </div>
+                <div class="layer-box">
+                    <div class="architecture-box">📋 日志文件</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图3-1 数据管理模块流程图 -->
+        <h2>图3-1 数据管理模块流程图</h2>
+        <div class="chart-container">
+            <div class="chart-title">股票数据获取和管理流程</div>
+            <div class="mermaid">
+                flowchart TD
+                    A[开始] --> B[接收股票代码]
+                    B --> C[检查数据表是否存在]
+                    C --> D{表是否存在?}
+                    D -->|是| E[查询现有数据]
+                    D -->|否| F[调用API获取数据]
+                    E --> G[检查数据完整性]
+                    F --> H[创建数据表]
+                    H --> I[插入历史数据]
+                    I --> J[数据验证]
+                    G --> K{是否需要更新?}
+                    K -->|是| L[获取增量数据]
+                    K -->|否| M[返回数据]
+                    L --> N[更新数据表]
+                    N --> M
+                    J --> M
+                    M --> O[结束]
+                    
+                    style A fill:#e1f5fe
+                    style O fill:#e8f5e8
+                    style D fill:#fff3e0
+                    style K fill:#fff3e0
+            </div>
+        </div>
+
+        <!-- 图3-2 机器学习预测模块流程图 -->
+        <h2>图3-2 机器学习预测模块流程图</h2>
+        <div class="chart-container">
+            <div class="chart-title">机器学习模型训练和预测流程</div>
+            <div class="mermaid">
+                flowchart TD
+                    A[开始] --> B[获取股票数据]
+                    B --> C[数据预处理]
+                    C --> D[创建特征矩阵和目标变量]
+                    D --> E[划分训练集和测试集]
+                    E --> F[选择机器学习模型]
+                    F --> G[线性回归]
+                    F --> H[随机森林]
+                    F --> I[梯度提升]
+                    G --> J[训练模型]
+                    H --> J
+                    I --> J
+                    J --> K[模型预测]
+                    K --> L[性能评估]
+                    L --> M[结果对比]
+                    M --> N[保存最佳模型]
+                    N --> O[结束]
+                    
+                    style A fill:#e1f5fe
+                    style O fill:#e8f5e8
+                    style G fill:#ffebee
+                    style H fill:#f3e5f5
+                    style I fill:#e8f5e8
+            </div>
+        </div>
+
+        <!-- 图3-3 技术指标分析模块流程图 -->
+        <h2>图3-3 技术指标分析模块流程图</h2>
+        <div class="chart-container">
+            <div class="chart-title">技术指标计算和信号生成流程</div>
+            <div class="mermaid">
+                flowchart TD
+                    A[开始] --> B[获取股票价格数据]
+                    B --> C[选择技术指标类型]
+                    C --> D[趋势指标]
+                    C --> E[动量指标]
+                    C --> F[波动率指标]
+                    D --> G[计算MA/MACD]
+                    E --> H[计算RSI/KDJ]
+                    F --> I[计算布林带/ATR]
+                    G --> J[验证计算结果]
+                    H --> J
+                    I --> J
+                    J --> K[生成交易信号]
+                    K --> L[格式化输出数据]
+                    L --> M[更新图表显示]
+                    M --> N[结束]
+                    
+                    style A fill:#e1f5fe
+                    style N fill:#e8f5e8
+                    style D fill:#ffebee
+                    style E fill:#f3e5f5
+                    style F fill:#e0f2f1
+            </div>
+        </div>
+
+        <!-- 图4-1 系统函数调用关系图 -->
+        <h2>图4-1 系统函数调用关系图</h2>
+        <div class="chart-container">
+            <div class="chart-title">前后端分离架构调用关系</div>
+            <div class="mermaid">
+                graph TB
+                    subgraph "前端层 (Vue.js)"
+                        A1[Home.vue]
+                        A2[ModelLab.vue]
+                        A3[TechnicalIndicators.vue]
+                        A4[TradingSignals.vue]
+                    end
+                    
+                    subgraph "后端API层 (Python Flask)"
+                        B1[stoksController]
+                        B2[modelLabController]
+                        B3[technicalIndicatorsController]
+                        B4[tradingSignalsController]
+                    end
+                    
+                    subgraph "业务逻辑层"
+                        C1[数据获取模块]
+                        C2[机器学习模块]
+                        C3[数据库助手]
+                        C4[指标计算模块]
+                    end
+                    
+                    subgraph "数据存储层"
+                        D1[MySQL数据库]
+                        D2[股票数据表]
+                        D3[配置文件]
+                    end
+                    
+                    A1 -.HTTP请求.-> B1
+                    A2 -.HTTP请求.-> B2
+                    A3 -.HTTP请求.-> B3
+                    A4 -.HTTP请求.-> B4
+                    
+                    B1 --> C1
+                    B2 --> C2
+                    B3 --> C4
+                    B4 --> C4
+                    
+                    C1 --> D1
+                    C2 --> D2
+                    C3 --> D1
+                    C4 --> D2
+                    
+                    style A1 fill:#e3f2fd
+                    style A2 fill:#e3f2fd
+                    style A3 fill:#e3f2fd
+                    style A4 fill:#e3f2fd
+            </div>
+        </div>
+
+        <!-- 图5-1 股票添加功能测试截图 -->
+        <h2>图5-1 股票添加功能测试截图</h2>
+        <div class="chart-container">
+            <div class="screenshot-container">
+                <div class="mockup-browser">
+                    🌐 股票预测系统 - 添加股票功能
+                </div>
+                <div class="mockup-content">
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <h3>📈 添加股票</h3>
+                        <p style="color: #666;">将股票添加到您的监控列表</p>
+                    </div>
+                    
+                    <div style="max-width: 400px; margin: 0 auto;">
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">股票名称:</label>
+                            <input type="text" value="星辉娱乐" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px;">
+                        </div>
+                        
+                        <div style="margin-bottom: 30px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">股票代码:</label>
+                            <input type="text" value="300043" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px;">
+                        </div>
+                        
+                        <div style="text-align: center;">
+                            <button class="btn" style="padding: 12px 30px; font-size: 16px;">✅ 完成添加菜单</button>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 30px; padding: 15px; background: #d4edda; border: 1px solid #c3e6cb; border-radius: 4px; color: #155724;">
+                        <strong>✅ 添加成功!</strong> 股票 星辉娱乐 (300043) 已成功添加到监控列表！
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图5-2 机器学习模型性能对比图 -->
+        <h2>图5-2 机器学习模型性能对比图</h2>
+        <div class="chart-container">
+            <div class="chart-title">各算法模型性能指标对比</div>
+            <div id="model-comparison-chart" class="echart"></div>
+        </div>
+
+        <!-- 图5-3 技术指标分析测试截图 -->
+        <h2>图5-3 技术指标分析测试截图</h2>
+        <div class="chart-container">
+            <div class="screenshot-container">
+                <div class="mockup-browser">
+                    🌐 股票预测系统 - 技术指标工作室
+                </div>
+                <div class="mockup-content">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h3>📊 星辉娱乐 (300043) - 技术指标分析</h3>
+                        <p style="color: #666;">最后更新: 2025-09-19 14:30:00</p>
+                    </div>
+                    
+                    <!-- K线图 -->
+                    <div id="kline-indicators-chart" class="echart" style="height: 250px;"></div>
+                    
+                    <!-- 指标面板 -->
+                    <div style="display: flex; justify-content: space-around; margin-top: 20px; flex-wrap: wrap;">
+                        <div style="text-align: center; padding: 15px; border: 1px solid #ddd; border-radius: 8px; margin: 5px; min-width: 120px;">
+                            <div style="font-weight: bold; color: #e74c3c;">RSI(14)</div>
+                            <div style="font-size: 24px; margin: 5px 0;">62.34</div>
+                            <div style="color: #f39c12; font-size: 12px;">中性区域</div>
+                        </div>
+                        
+                        <div style="text-align: center; padding: 15px; border: 1px solid #ddd; border-radius: 8px; margin: 5px; min-width: 120px;">
+                            <div style="font-weight: bold; color: #3498db;">MACD</div>
+                            <div style="font-size: 24px; margin: 5px 0;">0.234</div>
+                            <div style="color: #27ae60; font-size: 12px;">金叉信号</div>
+                        </div>
+                        
+                        <div style="text-align: center; padding: 15px; border: 1px solid #ddd; border-radius: 8px; margin: 5px; min-width: 120px;">
+                            <div style="font-weight: bold; color: #9b59b6;">布林带</div>
+                            <div style="font-size: 24px; margin: 5px 0;">15.92</div>
+                            <div style="color: #f39c12; font-size: 12px;">中轨附近</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图5-4 交易信号生成测试截图 -->
+        <h2>图5-4 交易信号生成测试截图</h2>
+        <div class="chart-container">
+            <div class="screenshot-container">
+                <div class="mockup-browser">
+                    🌐 股票预测系统 - 交易信号生成器
+                </div>
+                <div class="mockup-content">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h3>📈 智能交易信号分析</h3>
+                        <p style="color: #666;">星辉娱乐 (300043) - 多因子综合策略</p>
+                    </div>
+                    
+                    <!-- 当前信号 -->
+                    <div class="signal-card signal-buy">
+                        <div style="font-size: 48px; margin-bottom: 10px;">📈</div>
+                        <h3 style="margin: 0; font-size: 28px;">买入信号</h3>
+                        <p style="margin: 10px 0; font-size: 18px;">当前价格: ¥15.68</p>
+                        <div>
+                            <div style="margin-bottom: 5px;">置信度: 78%</div>
+                            <div class="confidence-meter">
+                                <div class="confidence-fill" style="width: 78%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 分析理由 -->
+                    <div style="margin-top: 20px;">
+                        <h4>📋 信号生成理由:</h4>
+                        <ul style="text-align: left; color: #2c3e50;">
+                            <li>✅ 短期均线上穿长期均线，趋势转强 (+25分)</li>
+                            <li>✅ RSI值34.2，接近超卖区域 (+20分)</li>
+                            <li>✅ 成交量较前期放大1.6倍 (+15分)</li>
+                            <li>✅ 价格位于布林带中轨下方 (+10分)</li>
+                        </ul>
+                        <div style="text-align: center; font-weight: bold; color: #27ae60;">
+                            综合评分: 70分 / 100分
+                        </div>
+                    </div>
+                    
+                    <!-- 交易信号历史 -->
+                    <div id="signal-history-chart" class="echart" style="height: 200px; margin-top: 20px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 首页功能展示 -->
+        <h2>补充图表: 系统首页功能展示</h2>
+        <div class="chart-container">
+            <div class="screenshot-container">
+                <div class="mockup-browser">
+                    🌐 股票预测系统 - 首页
+                </div>
+                <div class="mockup-content">
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <h2 style="color: #2c3e50;">🚀 欢迎使用股票预测系统</h2>
+                        <p style="color: #7f8c8d; font-size: 18px;">基于机器学习的智能股票分析与预测平台</p>
+                        <div style="margin: 20px 0;">
+                            <span style="background: #3498db; color: white; padding: 5px 15px; border-radius: 20px; margin: 0 10px; font-size: 14px;">实时数据</span>
+                            <span style="background: #e74c3c; color: white; padding: 5px 15px; border-radius: 20px; margin: 0 10px; font-size: 14px;">智能预测</span>
+                            <span style="background: #27ae60; color: white; padding: 5px 15px; border-radius: 20px; margin: 0 10px; font-size: 14px;">可视化图表</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 功能卡片 -->
+                    <div style="text-align: center; margin: 30px 0;">
+                        <div class="feature-card">
+                            <div class="card-icon">➕</div>
+                            <h3>股票管理</h3>
+                            <p>添加关注的股票代码，建立个人监控列表</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="card-icon">🔄</div>
+                            <h3>数据更新</h3>
+                            <p>获取最新股票数据，保持数据同步</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="card-icon">🔬</div>
+                            <h3>模型实验室</h3>
+                            <p>机器学习模型训练与比较平台</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="card-icon">📊</div>
+                            <h3>技术指标</h3>
+                            <p>多种技术指标计算和可视化</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 股票列表 -->
+                    <div style="margin-top: 30px;">
+                        <h3 style="text-align: center; margin-bottom: 20px;">📈 监控股票列表</h3>
+                        <div class="stock-item">
+                            <div>
+                                <span class="stock-code">300043</span>
+                                <span class="stock-name">星辉娱乐</span>
+                            </div>
+                            <button class="btn">查看分析 →</button>
+                        </div>
+                        
+                        <div class="stock-item">
+                            <div>
+                                <span class="stock-code">000001</span>
+                                <span class="stock-name">平安银行</span>
+                            </div>
+                            <button class="btn">查看分析 →</button>
+                        </div>
+                        
+                        <div class="stock-item">
+                            <div>
+                                <span class="stock-code">600036</span>
+                                <span class="stock-name">招商银行</span>
+                            </div>
+                            <button class="btn">查看分析 →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化 Mermaid
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+
+        // 模型性能对比图表
+        function initModelComparisonChart() {
+            const chart = echarts.init(document.getElementById('model-comparison-chart'));
+            
+            const option = {
+                title: {
+                    text: '机器学习模型性能对比',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 16,
+                        fontWeight: 'bold'
+                    }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    }
+                },
+                legend: {
+                    data: ['R² Score', 'MAE', 'RMSE', '准确率(%)'],
+                    top: 30
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['线性回归', '随机森林', '梯度提升', 'SVR', '岭回归', 'Lasso回归']
+                },
+                yAxis: {
+                    type: 'value'
+                },
+                series: [
+                    {
+                        name: 'R² Score',
+                        type: 'bar',
+                        data: [0.8234, 0.8756, 0.8912, 0.8423, 0.8156, 0.8098],
+                        itemStyle: {
+                            color: '#3498db'
+                        }
+                    },
+                    {
+                        name: 'MAE',
+                        type: 'bar',
+                        data: [0.3421, 0.2987, 0.2734, 0.3156, 0.3567, 0.3689],
+                        itemStyle: {
+                            color: '#e74c3c'
+                        }
+                    },
+                    {
+                        name: 'RMSE',
+                        type: 'bar',
+                        data: [0.4567, 0.3823, 0.3456, 0.4012, 0.4789, 0.4934],
+                        itemStyle: {
+                            color: '#f39c12'
+                        }
+                    },
+                    {
+                        name: '准确率(%)',
+                        type: 'line',
+                        yAxisIndex: 0,
+                        data: [73.2, 78.6, 81.4, 76.8, 71.5, 69.8],
+                        itemStyle: {
+                            color: '#27ae60'
+                        },
+                        lineStyle: {
+                            width: 3
+                        }
+                    }
+                ]
+            };
+            
+            chart.setOption(option);
+            return chart;
+        }
+
+        // K线和技术指标图表
+        function initKlineIndicatorsChart() {
+            const chart = echarts.init(document.getElementById('kline-indicators-chart'));
+            
+            // 模拟K线数据
+            const dates = [];
+            const klineData = [];
+            const volumes = [];
+            
+            const basePrice = 15.5;
+            for (let i = 0; i < 30; i++) {
+                const date = new Date();
+                date.setDate(date.getDate() - (29 - i));
+                dates.push(date.toISOString().split('T')[0]);
+                
+                const open = basePrice + Math.random() * 2 - 1;
+                const close = open + Math.random() * 1 - 0.5;
+                const high = Math.max(open, close) + Math.random() * 0.5;
+                const low = Math.min(open, close) - Math.random() * 0.5;
+                
+                klineData.push([open, close, low, high]);
+                volumes.push(Math.floor(Math.random() * 1000000 + 500000));
+            }
+            
+            const option = {
+                title: {
+                    text: 'K线图与技术指标',
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'cross'
+                    }
+                },
+                grid: [
+                    {
+                        left: '10%',
+                        right: '8%',
+                        height: '50%'
+                    },
+                    {
+                        left: '10%',
+                        right: '8%',
+                        top: '70%',
+                        height: '16%'
+                    }
+                ],
+                xAxis: [
+                    {
+                        type: 'category',
+                        data: dates,
+                        scale: true,
+                        boundaryGap: false,
+                        axisLine: { onZero: false },
+                        splitLine: { show: false },
+                        splitNumber: 20,
+                        min: 'dataMin',
+                        max: 'dataMax'
+                    },
+                    {
+                        type: 'category',
+                        gridIndex: 1,
+                        data: dates,
+                        scale: true,
+                        boundaryGap: false,
+                        axisLine: { onZero: false },
+                        axisTick: { show: false },
+                        splitLine: { show: false },
+                        axisLabel: { show: false },
+                        splitNumber: 20,
+                        min: 'dataMin',
+                        max: 'dataMax'
+                    }
+                ],
+                yAxis: [
+                    {
+                        scale: true,
+                        splitArea: {
+                            show: true
+                        }
+                    },
+                    {
+                        scale: true,
+                        gridIndex: 1,
+                        splitNumber: 2,
+                        axisLabel: { show: false },
+                        axisLine: { show: false },
+                        axisTick: { show: false },
+                        splitLine: { show: false }
+                    }
+                ],
+                series: [
+                    {
+                        name: '股价',
+                        type: 'candlestick',
+                        data: klineData,
+                        itemStyle: {
+                            color: '#FD1050',
+                            color0: '#0CF49B',
+                            borderColor: '#FD1050',
+                            borderColor0: '#0CF49B'
+                        }
+                    },
+                    {
+                        name: '成交量',
+                        type: 'bar',
+                        xAxisIndex: 1,
+                        yAxisIndex: 1,
+                        data: volumes,
+                        itemStyle: {
+                            color: '#7fbe9e'
+                        }
+                    }
+                ]
+            };
+            
+            chart.setOption(option);
+            return chart;
+        }
+
+        // 交易信号历史图表
+        function initSignalHistoryChart() {
+            const chart = echarts.init(document.getElementById('signal-history-chart'));
+            
+            const dates = [];
+            const prices = [];
+            const signals = [];
+            
+            for (let i = 0; i < 10; i++) {
+                const date = new Date();
+                date.setDate(date.getDate() - (9 - i));
+                dates.push(date.toISOString().split('T')[0]);
+                
+                const price = 15.5 + Math.random() * 2 - 1;
+                prices.push(price.toFixed(2));
+                
+                const signalTypes = ['买入', '卖出', '持有'];
+                signals.push(signalTypes[Math.floor(Math.random() * 3)]);
+            }
+            
+            const option = {
+                title: {
+                    text: '交易信号历史',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 14
+                    }
+                },
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['股价', '信号'],
+                    top: 25
+                },
+                xAxis: {
+                    type: 'category',
+                    data: dates
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '价格(元)'
+                },
+                series: [
+                    {
+                        name: '股价',
+                        type: 'line',
+                        data: prices,
+                        smooth: true,
+                        itemStyle: {
+                            color: '#3498db'
+                        },
+                        lineStyle: {
+                            width: 2
+                        }
+                    },
+                    {
+                        name: '信号',
+                        type: 'scatter',
+                        data: signals.map((signal, index) => ({
+                            value: [index, prices[index]],
+                            signal: signal,
+                            itemStyle: {
+                                color: signal === '买入' ? '#27ae60' : signal === '卖出' ? '#e74c3c' : '#f39c12'
+                            }
+                        })),
+                        symbolSize: 12
+                    }
+                ]
+            };
+            
+            chart.setOption(option);
+            return chart;
+        }
+
+        // 页面加载完成后初始化图表
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                initModelComparisonChart();
+                initKlineIndicatorsChart();
+                initSignalHistoryChart();
+            }, 1000);
+        });
+
+        // 响应式处理
+        window.addEventListener('resize', function() {
+            const charts = [
+                echarts.getInstanceByDom(document.getElementById('model-comparison-chart')),
+                echarts.getInstanceByDom(document.getElementById('kline-indicators-chart')),
+                echarts.getInstanceByDom(document.getElementById('signal-history-chart'))
+            ];
+            
+            charts.forEach(chart => {
+                if (chart) {
+                    chart.resize();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

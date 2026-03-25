@@ -1,0 +1,26 @@
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Python
+backend/__pycache__/
+backend/com/__pycache__/
+backend/org/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# IDE
+.idea/
+.vscode/
+
+# Local config and secrets
+backend/org/application.properties
+.env
+.env.*
+
+# OS
+Thumbs.db
+Desktop.ini
+
